@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Virtual Cockfighting Simulator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Barlow+Condensed:wght@400;600;700;900&family=JetBrains+Mono:wght@400;700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓
+       PAGE LOAD EVENT — Loader shown until window.load fires
+       ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓ -->
+  <div id="loader">
+    <div class="loader-box">
+      <div class="loader-rooster">🐓</div>
+      <div class="loader-title">VIRTUAL COCKFIGHTING SIMULATOR</div>
+      <div class="loader-track"><div id="loaderBar"></div></div>
+      <div class="loader-label" id="loaderLabel">Initializing arena…</div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast"></div>
+
+  <!-- Window Size Indicator (Resize Event) -->
+  <div id="windowBadge"></div>
+
+  <!-- ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓
+       DYNAMIC SIDEBAR NAVIGATION
+       Opens/closes via button click, overlay click, ESC key
+       ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓ -->
+  <div id="overlay"></div>
+
+  <aside id="sidebar">
+    <div class="sb-head">
+      <span class="sb-logo">🐓 E-SABONG</span>
+      <button id="closeSbBtn" class="sb-close" title="Close  [ESC]">✕</button>
+    </div>
+    <nav class="sb-nav">
+      <a href="#hero"       class="sb-link">🏟️  Arena Home</a>
+      <a href="#arena"      class="sb-link">⚔️  Fight Arena</a>
+      <a href="#betting"    class="sb-link">💰  Place Bets</a>
+      <a href="#highlights" class="sb-link">🎬  Highlights</a>
+      <a href="#stats"      class="sb-link">📊  Statistics</a>
+    </nav>
+    <div class="sb-section">
+      <h4 class="sb-h4">⌨️ Keyboard Shortcuts</h4>
+      <ul class="kb-list">
+        <li><kbd>ESC</kbd>   Close sidebar</li>
+        <li><kbd>Space</kbd> Start / Pause fight</li>
+        <li><kbd>R</kbd>     Reset fight</li>
+        <li><kbd>M</kbd>     Toggle menu</li>
+        <li><kbd>B</kbd>     Focus bet form</li>
+      </ul>
+    </div>
+    <div class="sb-section">
+      <h4 class="sb-h4">📜 Fight History</h4>
+      <ul id="historyList" class="history-list">
+        <li class="history-empty">No fights yet.</li>
+      </ul>
+    </div>
+    <div class="sb-footer">
+      PF302 — Event Driven Programming<br/>
+      Instructor: Mr. Jhon Lyod M. Catalan
+    </div>
+  </aside>
+
+  <!-- ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓
+       HEADER — fixed top bar
+       ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓ -->
+  <header id="mainHeader">
+    <!-- BUTTON CLICK EVENT — Menu button -->
+    <button id="menuBtn" class="menu-btn">☰ MENU</button>
+    <div class="hdr-center">
+      <span class="hdr-logo">🐓</span>
+      <span class="hdr-title">VIRTUAL COCKFIGHTING</span>
+    </div>
+    <div id="hdrStatus" class="hdr-status">● READY</div>
+  </header>
+
+  <!-- ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓
+       HERO — IMAGE PARALLAX EFFECT
+       Background layers move at different speeds on scroll
+       ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓ -->
+  <section id="hero">
+    <div id="pxLayer1" class="px-layer px-back"></div>
+    <div id="pxLayer2" class="px-layer px-mid"></div>
+    <div id="pxLayer3" class="px-layer px-front"></div>
+    <div class="hero-content">
+      <p class="hero-sup">MATER DEI COLLEGE  ·  PF302</p>
+      <h1 class="hero-title">E-SABONG<br/>ARENA</h1>
+      <p class="hero-sub">Virtual Cockfighting Simulator — Place your bets, feel the thrill!</p>
+      <!-- HOVER EVENT on CTA button -->
+      <a href="#arena" id="heroCta" class="hero-cta">ENTER THE ARENA</a>
+    </div>
+    <div class="scroll-hint">
+      <span>SCROLL</span>
+      <div class="scroll-caret">↓</div>
+    </div>
+  </section>
+
+  <!-- ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓
+       FIGHT ARENA SECTION
+       ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓ -->
+  <section id="arena" class="arena-wrapper">
+    <h1 class="arena-title">🔴 VS 🔵 LIVE ARENA</h1>
+
+    <!-- Rooster Stat Cards — HOVER EVENTS applied in JS -->
+    <div class="fighter-row">
+
+      <div id="meronCard" class="fighter-card meron-side">
+        <div class="fc-corner">RED CORNER</div>
+        <div class="fc-bird">🐓</div>
+        <div class="fc-name meron-txt">MERON</div>
+        <div class="fc-hp-row">
+          <span class="fc-hp-lbl">HP</span>
+          <div class="fc-hp-bar"><div id="meronHpBar" class="fc-hp-fill meron-fill"></div></div>
+          <span id="meronHpVal" class="fc-hp-val">100</span>
+        </div>
+        <div class="fc-stats">
+          <span>ATK <b id="meronAtk">–</b></span>
+          <span>SPD <b id="meronSpd">–</b></span>
+        </div>
+      </div>
+
+      <!-- Canvas Arena -->
+      <div class="canvas-zone">
+        <canvas id="fightCanvas"></canvas>
+        <div id="fightOverlay" class="fight-overlay hidden"></div>
+      </div>
+
+      <div id="walaCard" class="fighter-card wala-side">
+        <div class="fc-corner">BLUE CORNER</div>
+        <div class="fc-bird flip">🐓</div>
+        <div class="fc-name wala-txt">WALA</div>
+        <div class="fc-hp-row">
+          <span class="fc-hp-lbl">HP</span>
+          <div class="fc-hp-bar"><div id="walaHpBar" class="fc-hp-fill wala-fill"></div></div>
+          <span id="walaHpVal" class="fc-hp-val">100</span>
+        </div>
+        <div class="fc-stats">
+          <span>ATK <b id="walaAtk">–</b></span>
+          <span>SPD <b id="walaSpd">–</b></span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Rooster Selector -->
+    <div class="rooster-select hidden" id="roosterSelect">
+      <h3 class="rs-title">Select Fighters</h3>
+      <div class="rs-grid">
+        <div class="rs-col">
+          <label>MERON BREED</label>
+          <select id="meronBreed">
+            <option value="random">Random</option>
+            <option value="Asil">Asil (Power)</option>
+            <option value="Kelso">Kelso (Speed)</option>
+            <option value="Hatch">Hatch (Balanced)</option>
+            <option value="Roundhead">Roundhead (Tank)</option>
+            <option value="Peruano">Peruano (Agile)</option>
+            <option value="Thai">Thai (Aggressive)</option>
+          </select>
+        </div>
+        <div class="rs-col">
+          <label>WALA BREED</label>
+          <select id="walaBreed">
+            <option value="random">Random</option>
+            <option value="Asil">Asil (Power)</option>
+            <option value="Kelso">Kelso (Speed)</option>
+            <option value="Hatch">Hatch (Balanced)</option>
+            <option value="Roundhead">Roundhead (Tank)</option>
+            <option value="Peruano">Peruano (Agile)</option>
+            <option value="Thai">Thai (Aggressive)</option>
+          </select>
+        </div>
+      </div>
+      <div class="fight-ctrl">
+        <button id="confirmBreeds" class="btn btn-gold">✓ Confirm Fighters</button>
+        <button id="randomBtn" class="btn btn-ghost">🎲 Random</button>
+      </div>
+    </div>
+
+    <!-- Fight Controls — BUTTON CLICK EVENTS -->
+    <div class="fight-ctrl" id="fightCtrl">
+      <button id="startBtn"  class="btn btn-green">▶ START FIGHT</button>
+      <button id="pauseBtn"  class="btn btn-gold"  disabled>⏸ PAUSE</button>
+      <button id="resetBtn"  class="btn btn-ghost">↺ RESET</button>
+    </div>
+
+    <!-- Live Commentary -->
+    <div class="commentary">
+      <span class="comm-badge">📢 LIVE</span>
+      <span id="commText">Place your bets and start the fight!</span>
+    </div>
+  </section>
+
+  <!-- ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓
+       BETTING SECTION — FORM SUBMISSION EVENT + VALIDATION
+       ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓ -->
+  <section id="betting" class="section">
+    <h2 class="sec-title"><span>💰</span> PLACE YOUR BETS</h2>
+
+    <div class="bet-grid">
+      <!-- Bet Form -->
+      <form id="betForm" class="bet-form" novalidate>
+        <div class="fg">
+          <label for="betName">👤 YOUR NAME</label>
+          <input type="text"   id="betName"   placeholder="Enter your name" maxlength="30" autocomplete="off" />
+          <span class="ferr" id="errName"></span>
+        </div>
+        <div class="fg">
+          <label for="betAmount">💵 BET AMOUNT  <small>(₱100 – ₱100,000)</small></label>
+          <input type="number" id="betAmount" placeholder="e.g. 500" min="100" max="100000" />
+          <span class="ferr" id="errAmount"></span>
+        </div>
+        <div class="fg">
+          <label>🐓 CHOOSE SIDE</label>
+          <div class="side-row">
+            <button type="button" class="side-btn sb-meron" data-side="meron">🔴 MERON</button>
+            <button type="button" class="side-btn sb-wala"  data-side="wala" >🔵 WALA</button>
+          </div>
+          <input type="hidden" id="betSide" value="" />
+          <span class="ferr" id="errSide"></span>
+        </div>
+        <button type="submit" class="btn btn-red full-btn">✓ PLACE BET</button>
+      </form>
+
+      <!-- Active Bets Panel -->
+      <div class="bets-panel">
+        <h3 class="panel-title">📋 ACTIVE BETS</h3>
+        <div id="betsList" class="bets-scroll">
+          <p class="no-bets">No bets placed yet.</p>
+        </div>
+        <div class="bet-totals">
+          <div class="bt-row meron-txt">Meron Pool: <b id="poolMeron">₱0</b></div>
+          <div class="bt-row wala-txt">Wala Pool: <b id="poolWala">₱0</b></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓
+       VIDEO SECTION — VIDEO EVENTS (play, pause, ended)
+       ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓ -->
+  <section id="highlights" class="section">
+    <h2 class="sec-title"><span>🎬</span> FIGHT HIGHLIGHTS</h2>
+
+    <div class="vid-container">
+      <div class="vid-wrap">
+        <iframe id="fightVideo" 
+               src="https://www.facebook.com/plugins/video.php?href=https%3A%2F%2Fwww.facebook.com%2FTagumonlinesabong%2Fvideos%2F666552822456862%2F&show_text=0&width=800"
+               style="border:none;overflow:hidden;width:100%;height:100%;min-height:400px"
+               scrolling="no" 
+               frameborder="0" 
+               allowfullscreen="true" 
+               allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share">
+          Facebook Sabong Video Embed
+        </iframe>
+        <div id="soundToggle" class="sound-btn">🔊</div>
+      </div>
+
+      <div class="vid-panel">
+        <!-- Custom video controls — BUTTON CLICK EVENTS -->
+        <div class="vid-ctrl">
+          <button id="vidPlay"  class="vbtn vbtn-play">▶ Play</button>
+          <button id="vidPause" class="vbtn vbtn-pause">⏸ Pause</button>
+          <button id="vidStop"  class="vbtn vbtn-stop">⏹ Stop</button>
+        </div>
+        <div class="vid-prog-wrap">
+          <div class="vid-prog-bg">
+            <div id="vidProgFill" class="vid-prog-fill"></div>
+          </div>
+          <span id="vidTimeTxt" class="vid-time">0:00</span>
+        </div>
+        <div class="vid-state-row">
+          <span>Status:</span>
+          <span id="vidStateLbl" class="vid-state-lbl">Stopped</span>
+        </div>
+
+        <!-- Video Event Log -->
+        <div class="vid-log">
+          <div class="vid-log-title">🎥 VIDEO EVENT LOG</div>
+          <ul id="vidEventLog"></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓
+       STATS SECTION — SCROLL EVENT (cards animate in on scroll)
+       ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓ -->
+  <section id="stats" class="section">
+    <h2 class="sec-title"><span>📊</span> ARENA STATISTICS</h2>
+    <div class="stats-grid">
+      <div class="stat-card scroll-reveal" data-delay="0">
+        <div class="stat-icon">⚔️</div>
+        <div id="stTotalFights" class="stat-num">0</div>
+        <div class="stat-lbl">Total Fights</div>
+      </div>
+      <div class="stat-card scroll-reveal" data-delay="120">
+        <div class="stat-icon meron-txt">🔴</div>
+        <div id="stMeronWins"  class="stat-num meron-txt">0</div>
+        <div class="stat-lbl">Meron Wins</div>
+      </div>
+      <div class="stat-card scroll-reveal" data-delay="240">
+        <div class="stat-icon wala-txt">🔵</div>
+        <div id="stWalaWins"   class="stat-num wala-txt">0</div>
+        <div class="stat-lbl">Wala Wins</div>
+      </div>
+      <div class="stat-card scroll-reveal" data-delay="360">
+        <div class="stat-icon">💰</div>
+        <div id="stTotalBets"  class="stat-num gold-txt">₱0</div>
+        <div class="stat-lbl">Total Bets</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-logo">🐓 E-SABONG ARENA</div>
+    <p>PF302 – Event Driven Programming  ·  Mater Dei College</p>
+    <p>Instructor: <strong>Mr. Jhon Lyod M. Catalan</strong>  ·  Presentation: April 13, 2026</p>
+    <p class="disc">⚠️ This is a fictional educational simulator only. Not affiliated with real gambling.</p>
+  </footer>
+
+  <script src="main.js"></script>
+</body>
+</html>
